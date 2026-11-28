@@ -1,0 +1,27 @@
+{
+    "name": "DTTR.Editor",
+    "rootNamespace": "DTTR.EditorTools",
+    "references": [
+        "DTTR.App",
+        "DTTR.Game",
+        "Unity.TextMeshPro",
+        "Unity.TextMeshPro.Editor",
+        "UnityEngine.UI",
+        "UnityEditor.TestRunner",
+        "UnityEngine.TestRunner",
+        "DTTR.Ads.Core",
+        "DTTR.Ads.AdMob"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false,
+    "optionalUnityReferences": []
+}

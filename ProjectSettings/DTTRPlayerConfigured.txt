@@ -1,0 +1,1 @@
+Player settings applied by ProjectSetup.cs. Delete this file to apply them again.
