@@ -203,12 +203,15 @@ namespace DTTR.EditorTools
 
         // ── Ads ────────────────────────────────────────────────
 
+        static bool ConfigureAds() => SyncAdMobAppId();
+
         /// <summary>
-        /// Puts the AdMob app ID into the Google Mobile Ads settings asset (the Android build fails or
-        /// the app crashes at launch without one). Uses Google's test app ID until a real one is set.
-        /// The settings class is internal to the plugin, so it's reached by reflection.
+        /// Puts the AdMob app ID (<see cref="DTTR.Ads.AdMob.AdMobConfig.AppId"/>: yours once set, Google's
+        /// test ID until then) into the Google Mobile Ads settings asset. The Android build fails or the
+        /// app crashes at launch without one. The settings class is internal to the plugin, so it's
+        /// reached by reflection. Returns true if it changed.
         /// </summary>
-        static bool ConfigureAds()
+        public static bool SyncAdMobAppId()
         {
             System.Type settingsType = null;
             foreach (var asm in System.AppDomain.CurrentDomain.GetAssemblies())
@@ -225,12 +228,15 @@ namespace DTTR.EditorTools
 
             var so = new SerializedObject(settings);
             var appId = so.FindProperty("adMobAndroidAppId");
-            if (appId == null || !string.IsNullOrEmpty(appId.stringValue)) return false;
+            string wanted = DTTR.Ads.AdMob.AdMobConfig.AppId;
+            if (appId == null || appId.stringValue == wanted) return false;
 
-            appId.stringValue = DTTR.Ads.AdMob.AdMobConfig.TestAppId;
+            appId.stringValue = wanted;
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(settings);
-            Debug.Log("[Setup] Set the AdMob Android app ID to Google's test app ID. Replace it before release.");
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Setup] AdMob Android app ID set to " + wanted +
+                      (wanted == DTTR.Ads.AdMob.AdMobConfig.TestAppId ? " (Google's test app)" : ""));
             return true;
         }
 

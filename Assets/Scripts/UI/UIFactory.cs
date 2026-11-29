@@ -156,9 +156,13 @@ namespace DTTR.UI
             colors.fadeDuration = 0.06f;
             button.colors = colors;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
+            button.onClick.AddListener(PlayClick);
             if (onClick != null) button.onClick.AddListener(onClick);
+            target.gameObject.AddComponent<PressScale>();
             return button;
         }
+
+        static void PlayClick() => DTTR.Presentation.Sfx.Play(DTTR.Presentation.Sound.Click);
 
         public static Image Icon(string name, Transform parent, Sprite sprite, Color color, float size)
         {

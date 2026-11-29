@@ -50,6 +50,7 @@ namespace DTTR.Presentation
         public void ApplySettings()
         {
             Haptics.Enabled = Data.vibrationOn;
+            Sfx.Configure(Data.soundOn, Data.musicOn);
             BackgroundThemes.Apply(Data.themeIndex);
         }
 

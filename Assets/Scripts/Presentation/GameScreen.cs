@@ -152,6 +152,7 @@ namespace DTTR.Presentation
             _engine.Update(dt);
             _renderer.Tick(_engine, dt, animate: _engine.State != GameState.Paused);
             _banner.Tick(_engine.State == GameState.Paused ? 0f : dt);
+            _hud.Tick(dt);
             _gameOver.Tick(dt);
 
             if (_engine.State == GameState.Playing && _hintTimer < HintSeconds + 1f)
@@ -257,6 +258,7 @@ namespace DTTR.Presentation
             _ctx.Save();
 
             _engine.Revive(); // clears every red and gives a 1.5 s grace period
+            Sfx.Play(Sound.Revive);
             _gameOver.Hide();
             _hud.SetVisible(true);
             if (newAchievement >= 0)
@@ -325,7 +327,10 @@ namespace DTTR.Presentation
             {
                 var id = (AchievementId)i;
                 if (Achievements.Has(after, id) && !Achievements.Has(before, id))
+                {
                     _banner.Enqueue("ACHIEVEMENT UNLOCKED", Achievements.Title(id), Theme.Green);
+                    Sfx.Play(Sound.Achievement);
+                }
             }
         }
 
@@ -364,6 +369,7 @@ namespace DTTR.Presentation
             _renderer.TapEffect(c, points);
             _renderer.Hide(c.Slot, tapped: true);
             _ctx.Haptics.Tap();
+            Sfx.Play(c.Kind == CircleKind.Blue ? Sound.Blue : Sound.Tap);
         }
 
         public void OnCircleExpired(Circle c) => _renderer.Hide(c.Slot, tapped: false);
@@ -393,6 +399,7 @@ namespace DTTR.Presentation
         {
             Phase phase = Difficulty.PhaseForLevel(level, _engine.Config);
             _hud.SetLevel(level, phase);
+            Sfx.Play(Sound.LevelUp);
             _banner.Enqueue("LEVEL UP", "Level " + level + " · " + PhaseTitle(phase), Theme.ForPhase(phase));
             CheckRunAchievements(announce: true);
         }
@@ -401,6 +408,7 @@ namespace DTTR.Presentation
         {
             _renderer.HighlightHit(red.Slot);
             _ctx.Haptics.GameOver();
+            Sfx.Play(Sound.GameOver);
             RecordRun(_engine.Score);
             _gameOverTimer = 0f;
         }
@@ -411,6 +419,7 @@ namespace DTTR.Presentation
             _renderer.Hide(red.Slot, tapped: true);
             _hud.SetShield(false);
             _ctx.Haptics.GameOver();
+            Sfx.Play(Sound.Shield);
             _banner.Enqueue("SHIELD USED", "That red was on the house", Theme.Blue);
         }
 

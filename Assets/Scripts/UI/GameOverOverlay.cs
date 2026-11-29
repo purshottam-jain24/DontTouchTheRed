@@ -143,7 +143,9 @@ namespace DTTR.UI
             SetReviveVisible(revivesLeft > 0);
             SetInteractable(true);
             _lastHeight = -1f;
-            _score.SetText("{0}", score);
+            _score.SetText("{0}", 0);
+            _countTarget = score;
+            _count = 0f;
 
             if (dailyTarget > 0) ShowDaily(score, dailyTarget);
             else ShowBest(score, previousBest);
@@ -207,9 +209,22 @@ namespace DTTR.UI
             _root.SetActive(false);
         }
 
+        const float CountSeconds = 0.55f;
+        int _countTarget;
+        float _count = -1f;
+
         public void Tick(float dt)
         {
             FitColumn();
+            if (_count >= 0f && _root.activeSelf)
+            {
+                // Final score counts up quickly, easing out.
+                _count += dt;
+                float t = Mathf.Clamp01(_count / CountSeconds);
+                float e = 1f - (1f - t) * (1f - t) * (1f - t);
+                _score.SetText("{0}", Mathf.RoundToInt(_countTarget * e));
+                if (t >= 1f) _count = -1f;
+            }
             if (_fade < 0f) return;
             _fade += dt;
             _group.alpha = Mathf.Clamp01(_fade / 0.18f);

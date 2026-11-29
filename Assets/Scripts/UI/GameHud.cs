@@ -28,6 +28,7 @@ namespace DTTR.UI
         bool _reached;
 
         readonly CanvasGroup _group;
+        float _pop = -1f; // score "pop" animation time, or -1
         readonly GameObject _shield;
 
         public GameHud(RectTransform parent, UnityAction onPause)
@@ -90,6 +91,8 @@ namespace DTTR.UI
         public void SetScore(int score, float levelProgress)
         {
             _score.SetText("{0}", score);
+            _pop = score > 0 ? 0f : -1f;
+            if (score == 0) _score.rectTransform.localScale = Vector3.one;
             UIFactory.SetProgress(_progressFill, levelProgress);
 
             if (_target > 0)
@@ -122,6 +125,23 @@ namespace DTTR.UI
         }
 
         public void SetShield(bool on) => _shield.SetActive(on);
+
+        const float PopSeconds = 0.16f;
+
+        /// <summary>Score pops up slightly and settles back each time it changes.</summary>
+        public void Tick(float dt)
+        {
+            if (_pop < 0f) return;
+            _pop += dt;
+            float t = Mathf.Clamp01(_pop / PopSeconds);
+            float s = 1f + 0.14f * Mathf.Sin(t * Mathf.PI) * (1f - t * 0.3f);
+            _score.rectTransform.localScale = new Vector3(s, s, 1f);
+            if (t >= 1f)
+            {
+                _pop = -1f;
+                _score.rectTransform.localScale = Vector3.one;
+            }
+        }
 
         /// <summary>Hidden while the Pause screen shows its own score.</summary>
         public void SetVisible(bool visible)

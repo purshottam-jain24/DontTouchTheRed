@@ -35,6 +35,8 @@ namespace DTTR.Ads.AdMob
             // Ad callbacks then arrive on Unity's main thread, so they can touch game state directly.
             MobileAds.RaiseAdEventsOnUnityMainThread = true;
 
+            Debug.Log("[Ads] Starting. Consent " + ConsentInformation.ConsentStatus + ", test ads " + AdMobConfig.UseTestAds);
+
             // A previous session may already have consent: start straight away, don't wait for the update.
             if (ConsentInformation.CanRequestAds()) StartSdk();
 
@@ -48,6 +50,7 @@ namespace DTTR.Ads.AdMob
                     return;
                 }
 
+                Debug.Log("[Ads] Consent updated: " + ConsentInformation.ConsentStatus);
                 ConsentForm.LoadAndShowConsentFormIfRequired(formError =>
                 {
                     if (formError != null) Debug.LogWarning("[Ads] Consent form: " + formError.Message);
@@ -61,6 +64,7 @@ namespace DTTR.Ads.AdMob
         {
             if (_sdkStarted) return;
             _sdkStarted = true;
+            Debug.Log("[Ads] Initialising the SDK…");
             MobileAds.Initialize(status =>
             {
                 Debug.Log("[Ads] SDK initialised.");
@@ -69,9 +73,26 @@ namespace DTTR.Ads.AdMob
             });
         }
 
+        float _consentPoll = 1f;
+        ConsentStatus _lastStatus = ConsentStatus.Unknown;
+
         public void Tick(float dt)
         {
-            if (!_sdkStarted) return;
+            if (!_sdkStarted)
+            {
+                // Safety net: if the consent callback never arrives (seen on some devices), check the
+                // stored consent result directly once a second and start as soon as ads are allowed.
+                if ((_consentPoll -= dt) > 0f) return;
+                _consentPoll = 1f;
+                var status = ConsentInformation.ConsentStatus;
+                if (status != _lastStatus)
+                {
+                    _lastStatus = status;
+                    Debug.Log("[Ads] Consent status now " + status);
+                }
+                if (status != ConsentStatus.Unknown && ConsentInformation.CanRequestAds()) StartSdk();
+                return;
+            }
             if (_rewardedRetryIn >= 0f && (_rewardedRetryIn -= dt) < 0f) LoadRewarded();
             if (_interstitialRetryIn >= 0f && (_interstitialRetryIn -= dt) < 0f) LoadInterstitial();
         }
@@ -100,6 +121,7 @@ namespace DTTR.Ads.AdMob
                 }
                 _rewardedBackoff = FirstRetrySeconds;
                 _rewarded = ad;
+                Debug.Log("[Ads] Rewarded loaded.");
             });
         }
 
@@ -157,6 +179,7 @@ namespace DTTR.Ads.AdMob
                 }
                 _interstitialBackoff = FirstRetrySeconds;
                 _interstitial = ad;
+                Debug.Log("[Ads] Interstitial loaded.");
             });
         }
 

@@ -47,11 +47,15 @@ namespace DTTR.UI
 
             SectionLabel("ABOUT", y);
             y += 24f;
-            var about = Card("AboutCard", y, 1);
+            // The privacy policy row appears once its URL is set in AppLinks.
+            bool hasPolicy = AppLinks.PrivacyPolicyUrl.Length > 0;
+            int aboutRows = hasPolicy ? 2 : 1;
+            var about = Card("AboutCard", y, aboutRows);
             LinkRow(about, 0, "About the game", () => _about.Show());
+            if (hasPolicy) LinkRow(about, 1, "Privacy policy", () => Application.OpenURL(AppLinks.PrivacyPolicyUrl));
 
             // Required by Google's consent rules where privacy laws apply (e.g. EEA, UK); hidden elsewhere.
-            _privacyCard = Card("PrivacyCard", y + RowHeight + 12f, 1);
+            _privacyCard = Card("PrivacyCard", y + RowHeight * aboutRows + 12f, 1);
             LinkRow(_privacyCard, 0, "Ad privacy choices", () => _ctx.Ads.ShowPrivacyOptions(null));
 
             var version = UIFactory.Text("Version", Root, "Don't Touch the Red · Version " + Application.version,

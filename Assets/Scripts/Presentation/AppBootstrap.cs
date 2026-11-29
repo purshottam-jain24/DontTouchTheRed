@@ -27,6 +27,8 @@ namespace DTTR.Presentation
         DailyChallengeScreen _daily;
         ScreenBase _current;
         float _fade = -1f;
+        InputAction _backAction;
+        bool _backPressed;
 
         // ── Hooks for the editor test bridge (Tools/Editor/TestBridge.cs) ──
         public static AppBootstrap Instance { get; private set; }
@@ -46,15 +48,18 @@ namespace DTTR.Presentation
             Instance = this;
             Screen.orientation = ScreenOrientation.Portrait;
             QualitySettings.vSyncCount = 0;
-            Application.targetFrameRate = Mathf.Max(60, Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value));
+            UseHighestRefreshRate();
 
             SpriteFactory.Init();
             Icons.Init();
             Fonts.Load();
 
+            Sfx.Init(gameObject);
+
             var store = new SaveStore();
             store.Load();
             var ads = DTTR.Ads.AdsRegistry.Create();
+            Debug.Log("[App] Ads: " + ads.GetType().Name);
             _ctx = new AppContext(store, new Haptics(), ads);
 
             EnsureCamera();
@@ -62,13 +67,38 @@ namespace DTTR.Presentation
             BuildUI();
             Show(_home);
 
+            // Android's Back arrives as the Escape key. An action (rather than polling Keyboard.current)
+            // also catches the very first press, which is the one that creates the keyboard device.
+            _backAction = new InputAction("Back", InputActionType.Button, "<Keyboard>/escape");
+            _backAction.performed += _ => _backPressed = true;
+            _backAction.Enable();
+
             // Consent first, then the SDK preloads ads in the background. Nothing is shown at launch.
             ads.Initialize();
+#if DTTR_TEST_BUILD
+            gameObject.AddComponent<DevHook>();
+#endif
         }
 
         void OnDestroy()
         {
+            _backAction?.Dispose();
             _ctx?.Haptics.Dispose();
+        }
+
+        /// <summary>
+        /// Phones with 90/120 Hz screens run apps at 60 Hz unless asked. Request the fastest mode and
+        /// render at that rate (the game logic uses real frame time, so speed is the same either way).
+        /// </summary>
+        static void UseHighestRefreshRate()
+        {
+            RefreshRate current = Screen.currentResolution.refreshRateRatio, best = current;
+            foreach (var r in Screen.resolutions)
+                if (r.refreshRateRatio.value > best.value + 0.5) best = r.refreshRateRatio;
+            if (best.value > current.value + 0.5)
+                Screen.SetResolution(Screen.width, Screen.height, FullScreenMode.FullScreenWindow, best);
+            Application.targetFrameRate = Mathf.Max(60, Mathf.RoundToInt((float)best.value));
+            Debug.Log("[App] Refresh rate " + current.value.ToString("F0") + " Hz → target " + Application.targetFrameRate + " fps");
         }
 
         // ── Building ───────────────────────────────────────────
@@ -187,9 +217,11 @@ namespace DTTR.Presentation
             _current.Tick(dt);
             _ctx.Ads.Tick(dt);
 
-            // Android's back button arrives as Escape.
-            var kb = Keyboard.current;
-            if (kb != null && kb.escapeKey.wasPressedThisFrame) OnBack();
+            if (_backPressed)
+            {
+                _backPressed = false;
+                OnBack();
+            }
         }
 
         void OnBack()

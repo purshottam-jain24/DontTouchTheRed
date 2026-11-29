@@ -20,6 +20,7 @@ namespace DTTR.Presentation
         const float RippleSeconds = 0.32f;
         const float FloatSeconds = 0.65f;
         const float FloatRiseDp = 52f;
+        const float TextHalfHeightDp = 18f;
         const float RingGapDp = 9f;      // ring sits this far outside the circle
         const float GlowExtraDp = 56f;   // glow reaches ~28 dp past the edge
         const float HaloExtraDp = 16f;   // red halo ring, 8 dp each side
@@ -48,6 +49,7 @@ namespace DTTR.Presentation
             public float Time;
             public float Diameter;
             public Vector2 Origin;
+            public float MaxTextY; // keeps the floating "+1" inside the play area
         }
 
         RectTransform _layer;
@@ -211,6 +213,7 @@ namespace DTTR.Presentation
             e.Time = 0f;
             e.Diameter = c.Radius * 2f;
             e.Origin = new Vector2(c.X, c.Y);
+            e.MaxTextY = _layer.rect.height - c.Y - TextHalfHeightDp;
             e.Root.anchoredPosition = e.Origin;
             e.Ripple.color = color;
             e.Text.color = color;
@@ -309,7 +312,8 @@ namespace DTTR.Presentation
 
             float f = Mathf.Clamp01(e.Time / FloatSeconds);
             float fe = 1f - (1f - f) * (1f - f);
-            e.Text.rectTransform.anchoredPosition = new Vector2(0f, e.Diameter * 0.5f + 8f + FloatRiseDp * fe);
+            float y = Mathf.Min(e.Diameter * 0.5f + 8f + FloatRiseDp * fe, e.MaxTextY);
+            e.Text.rectTransform.anchoredPosition = new Vector2(0f, y);
             e.TextGroup.alpha = f < 0.5f ? 1f : 1f - (f - 0.5f) * 2f;
 
             if (e.Time >= Mathf.Max(RippleSeconds, FloatSeconds))
