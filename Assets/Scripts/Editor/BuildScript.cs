@@ -17,6 +17,9 @@ namespace DTTR.EditorTools
     /// Release bundle for Google Play (needs a keystore; see Tools/build_release.sh):
     ///   DTTR_KEYSTORE=… DTTR_KEYSTORE_PASS=… DTTR_KEY_ALIAS=… DTTR_KEY_PASS=… \
     ///   Unity -batchmode -quit -projectPath . -executeMethod DTTR.EditorTools.BuildScript.BuildReleaseAab
+    ///
+    /// Shareable APK: the release build as an installable .apk, for sending to friends
+    /// (Tools/build_share_apk.sh). Same signing key as the Play Store bundle.
     /// </summary>
     public static class BuildScript
     {
@@ -28,17 +31,20 @@ namespace DTTR.EditorTools
         const string OutDir = "Builds/";
 
         [MenuItem("Tools/Don't Touch the Red/Build Test APK")]
-        public static void BuildTestApk() => Build(release: false);
+        public static void BuildTestApk() => Build(release: false, bundle: false);
 
         [MenuItem("Tools/Don't Touch the Red/Build Release AAB")]
-        public static void BuildReleaseAab() => Build(release: true);
+        public static void BuildReleaseAab() => Build(release: true, bundle: true);
 
-        static void Build(bool release)
+        [MenuItem("Tools/Don't Touch the Red/Build Shareable APK")]
+        public static void BuildReleaseApk() => Build(release: true, bundle: false);
+
+        static void Build(bool release, bool bundle)
         {
             bool ok = false;
             try
             {
-                ok = DoBuild(release);
+                ok = DoBuild(release, bundle);
             }
             catch (Exception e)
             {
@@ -47,7 +53,7 @@ namespace DTTR.EditorTools
             if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
         }
 
-        static bool DoBuild(bool release)
+        static bool DoBuild(bool release, bool bundle)
         {
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
                 EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
@@ -61,8 +67,10 @@ namespace DTTR.EditorTools
             if (!release) PlayerSettings.Android.useCustomKeystore = false;
 
             Directory.CreateDirectory(OutDir);
-            string path = OutDir + (release ? "DontTouchTheRed-" + Version + ".aab" : "DontTouchTheRed-test.apk");
-            EditorUserBuildSettings.buildAppBundle = release;
+            string path = OutDir + (!release ? "DontTouchTheRed-test.apk"
+                                  : bundle ? "DontTouchTheRed-" + Version + ".aab"
+                                  : "DontTouchTheRed-" + Version + ".apk");
+            EditorUserBuildSettings.buildAppBundle = bundle;
 
             var options = new BuildPlayerOptions
             {

@@ -35,6 +35,9 @@ export DTTR_KEY_ALIAS="upload"
 export DTTR_KEY_PASS="$DTTR_KEYSTORE_PASS"
 
 mkdir -p "$PROJECT/Builds"
+# Pass "apk" for an installable APK to share directly (Tools/build_share_apk.sh does this).
+METHOD=BuildReleaseAab; EXT=aab
+if [ "${1:-}" = "apk" ]; then METHOD=BuildReleaseApk; EXT=apk; fi
 "$UNITY" -batchmode -quit -projectPath "$PROJECT" -buildTarget Android \
-  -executeMethod DTTR.EditorTools.BuildScript.BuildReleaseAab -logFile "$PROJECT/Builds/build-release.log"
-echo "Built: $(ls "$PROJECT"/Builds/*.aab)"
+  -executeMethod DTTR.EditorTools.BuildScript.$METHOD -logFile "$PROJECT/Builds/build-release-$EXT.log"
+echo "Built: $(ls "$PROJECT"/Builds/DontTouchTheRed-[0-9]*.$EXT)"
