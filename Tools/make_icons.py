@@ -1,5 +1,5 @@
 """
-Draws the app icon and store graphics from the App icon mockup (Game-Graphics-png/App icon.png).
+Draws the app icon and store graphics from the App icon mockup (Docs/Game-Graphics-png/App icon.png).
 
     python3 -m venv .venv && .venv/bin/pip install pillow numpy
     .venv/bin/python Tools/make_icons.py
@@ -8,7 +8,7 @@ Writes:
   Assets/Icons/        launcher layers Unity uses (adaptive background and foreground)
                        and the monochrome layer for Android 13+ themed icons
   AndroidIcons/        monochrome layer per density, added to the launcher by AndroidIconPostprocess.cs
-  ../StoreListing/     512x512 Play Store icon and the 1024x500 feature graphic
+  Docs/StoreListing/   512x512 Play Store icon and the 1024x500 feature graphic
 """
 import os
 import numpy as np
@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(HERE)
 ICONS = os.path.join(PROJECT, "Assets", "Icons")
-STORE = os.path.join(os.path.dirname(PROJECT), "StoreListing")
+STORE = os.path.join(PROJECT, "Docs", "StoreListing")
 FONT = os.path.join(PROJECT, "Assets", "Fonts", "SpaceGrotesk-Bold.ttf")
 FONT_BODY = os.path.join(PROJECT, "Assets", "Fonts", "Inter-Medium.ttf")
 

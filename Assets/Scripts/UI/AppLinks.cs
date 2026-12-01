@@ -4,7 +4,7 @@ namespace DTTR.UI
     public static class AppLinks
     {
         /// <summary>
-        /// Where StoreListing/privacy-policy.html is hosted (e.g. GitHub Pages). Required by Google Play
+        /// Where Docs/StoreListing/privacy-policy.html is hosted (e.g. GitHub Pages). Required by Google Play
         /// and AdMob. While empty, the Settings row is hidden.
         /// </summary>
         public const string PrivacyPolicyUrl = "";
