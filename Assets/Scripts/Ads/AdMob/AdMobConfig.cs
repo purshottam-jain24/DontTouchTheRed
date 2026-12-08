@@ -22,9 +22,9 @@ namespace DTTR.Ads.AdMob
         const string TestInterstitial = "ca-app-pub-3940256099942544/1033173712";
 
         // Your production IDs (from the AdMob console).
-        public const string ReleaseAppId = "";
-        const string ReleaseRewarded = "";
-        const string ReleaseInterstitial = "";
+        public const string ReleaseAppId = "ca-app-pub-9454253022801833~8644166250";
+        const string ReleaseRewarded = "ca-app-pub-9454253022801833/1762742337";
+        const string ReleaseInterstitial = "ca-app-pub-9454253022801833/7825908600";
 
         /// <summary>The app ID the build should carry (written into the plugin settings at build time).</summary>
         public static string AppId => ReleaseAppId.Length == 0 ? TestAppId : ReleaseAppId;
