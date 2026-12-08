@@ -12,7 +12,8 @@ Copy the text blocks as they are. Images are in this folder.
 | Upload file | `Builds/DontTouchTheRed-1.0.0.aab` (30.6 MB), built with `Tools/build_release.sh` | ✅ ready |
 | Package name | `com.donttouchthered.game` | ⚠️ **permanent after the first upload**: change it now if you want your own (e.g. `com.<yourname>.donttouchthered`) |
 | AdMob IDs | `Assets/Scripts/Ads/AdMob/AdMobConfig.cs` (app, rewarded and interstitial) | ✅ set: release builds show real ads |
-| Privacy policy URL | `privacy-policy.html` must be hosted publicly | ⏳ needs a contact email and hosting |
+| Privacy policy URL | https://donttouchthered.hlptechnologies.com/privacy-policy/ | ✅ live |
+| app-ads.txt | live on the game site; **also needed at** `https://www.hlptechnologies.com/app-ads.txt` | ⏳ add to the main site |
 | Upload key | `../release-keystore/` (outside the repo) | ⚠️ back it up privately |
 
 Upload key fingerprints (the Console may ask for these, e.g. to link Firebase or AdMob):
@@ -90,9 +91,9 @@ Screenshot order: 1 Home · 2 Gameplay · 3 Game over · 4 Daily Challenge · 5 
 |---|---|
 | App category | Game → **Arcade** |
 | Tags | Arcade, Casual, Reflex (choose up to 5 from Google's list) |
-| Email address | *your support email* (shown publicly on the store page) |
+| Email address | contact@hlptechnologies.com (shown publicly on the store page) |
 | Phone number | leave empty |
-| Website | optional (the site hosting the privacy policy works) |
+| Website | https://donttouchthered.hlptechnologies.com |
 | External marketing | allow (default) |
 
 ---
@@ -100,7 +101,7 @@ Screenshot order: 1 Home · 2 Gameplay · 3 Game over · 4 Daily Challenge · 5 
 ## 4. App content (Policy and programs → App content)
 
 ### Privacy policy
-`https://…/privacy-policy.html`, wherever you host it (GitHub Pages works). Replace `CONTACT_EMAIL` in the file first.
+https://donttouchthered.hlptechnologies.com/privacy-policy/
 
 ### Ads
 **Yes, my app contains ads.**
@@ -109,7 +110,7 @@ Screenshot order: 1 Home · 2 Gameplay · 3 Game over · 4 Daily Challenge · 5 
 **All functionality is available without special access** (no login).
 
 ### Content rating (IARC questionnaire)
-- Email: your email
+- Email: contact@hlptechnologies.com
 - Category: **Game**
 - Violence, fear, sexuality, language, controlled substances, crude humour: **No** to all
 - Gambling or simulated gambling: **No**
@@ -210,5 +211,7 @@ Raise `VersionCode` (and `Version`) in `Assets/Scripts/Editor/BuildScript.cs`, r
 ## 7. After launch
 
 - Link the app in AdMob to its Play Store listing (AdMob → Apps → App settings).
-- Host `app-ads.txt` on the website set in Store settings (AdMob shows the exact line). Without it, ad revenue is reduced.
+- `app-ads.txt` is live at https://donttouchthered.hlptechnologies.com/app-ads.txt. Add the same line to https://www.hlptechnologies.com/app-ads.txt too:
+  `google.com, pub-9454253022801833, DIRECT, f08c47fec0942fa0`
+- In AdMob → Apps → app-ads.txt, check that AdMob finds it (it can take a day after the app is live).
 - Never tap your own live ads.

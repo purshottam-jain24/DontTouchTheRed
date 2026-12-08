@@ -24,7 +24,7 @@ namespace DTTR.EditorTools
     public static class BuildScript
     {
         public const string Version = "1.0.0";
-        public const int VersionCode = 1;
+        public const int VersionCode = 2;
 
         const string ScenePath = "Assets/Scenes/Main.unity";
         const string IconDir = "Assets/Icons/";
@@ -113,6 +113,13 @@ namespace DTTR.EditorTools
             PlayerSettings.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
             PlayerSettings.SplashScreen.showUnityLogo = false; // allowed on Unity Personal from Unity 6
             PlayerSettings.SplashScreen.backgroundColor = new Color32(0x0E, 0x11, 0x16, 255);
+
+            // Native debug symbols (function names only) inside the .aab, so Google Play can show
+            // readable stack traces for native crashes and ANRs. They don't ship to players' phones.
+            UserBuildSettings.DebugSymbols.level = release
+                ? Unity.Android.Types.DebugSymbolLevel.SymbolTable
+                : Unity.Android.Types.DebugSymbolLevel.None;
+            UserBuildSettings.DebugSymbols.format = Unity.Android.Types.DebugSymbolFormat.IncludeInBundle;
         }
 
         // ── Icons ──────────────────────────────────────────────

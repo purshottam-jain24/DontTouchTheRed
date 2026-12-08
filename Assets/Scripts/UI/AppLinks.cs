@@ -4,9 +4,9 @@ namespace DTTR.UI
     public static class AppLinks
     {
         /// <summary>
-        /// Where Docs/StoreListing/privacy-policy.html is hosted (e.g. GitHub Pages). Required by Google Play
-        /// and AdMob. While empty, the Settings row is hidden.
+        /// The hosted privacy policy (website repo: DontTouchTheRed-web). Required by Google Play and AdMob.
+        /// Shown in Settings → About; the row is hidden while this is empty.
         /// </summary>
-        public const string PrivacyPolicyUrl = "";
+        public const string PrivacyPolicyUrl = "https://donttouchthered.hlptechnologies.com/privacy-policy/";
     }
 }
